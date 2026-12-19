@@ -26,10 +26,16 @@ function clean(body) {
     .filter((r) => r.id && r.title);
 }
 
-// אם מוגדר ADMIN_TOKEN ב-Netlify – צריך סיסמה. אם לא – כל אחד יכול להוסיף ולערוך.
+// כניסה למטבח: שם משתמש (ADMIN_USER) וסיסמה (ADMIN_TOKEN) שמוגדרים ב-Netlify.
+// אם לא הוגדרה סיסמה – כל אחד יכול להוסיף ולערוך.
+const dec = (v) => { try { return decodeURIComponent(v || ""); } catch { return ""; } };
 const allowed = (req) => {
   const token = process.env.ADMIN_TOKEN;
-  return !token || req.headers.get("x-admin-token") === token;
+  const user = process.env.ADMIN_USER;
+  if (!token) return true;
+  if (dec(req.headers.get("x-admin-token")) !== token) return false;
+  if (user && dec(req.headers.get("x-admin-user")).trim() !== user.trim()) return false;
+  return true;
 };
 
 async function photos(req, url) {
